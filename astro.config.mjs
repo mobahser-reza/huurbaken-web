@@ -4,7 +4,7 @@ import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 
 // Set SITE_URL in the environment once the production domain is known.
-const site = process.env.SITE_URL || 'https://huurbaken.vercel.app';
+const site = process.env.SITE_URL || 'https://huurbaken-web.vercel.app';
 
 export default defineConfig({
   site,

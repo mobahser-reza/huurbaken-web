@@ -4,6 +4,11 @@ Bilingual (Dutch / English) website for **Huurbaken**, a fictional German compan
 
 **Main goal of the site:** property owners leave their details so Huurbaken can contact them.
 
+| | |
+|---|---|
+| **Live website** | https://huurbaken-web.vercel.app |
+| **Repository** | https://github.com/mobahser-reza/huurbaken-web |
+
 > Huurbaken is fictional. All figures, quotes, people, addresses and contact details are test data.
 
 ---
@@ -86,6 +91,8 @@ The form also works **without JavaScript**: it posts as a normal HTML form and t
 | `LEAD_WEBHOOK_URL` | POSTs each lead as JSON to a CRM, Slack, Make, n8n or similar |
 | *(none set)* | Demo mode: the lead is validated and logged without personal data |
 
+**Current production setup:** demo mode. No email or webhook channel is configured, so submitted leads are validated and written to the Vercel function log (name, email and phone redacted). They are not emailed anywhere. To deliver leads, add the variables above in Vercel → Project → Settings → Environment Variables and redeploy.
+
 ## Tech stack
 
 - **[Astro 7](https://astro.build)**: every page is static HTML, and only `/api/lead` runs on demand.
@@ -106,7 +113,23 @@ npm run build      # production build
 npm run check      # type-check (0 errors)
 ```
 
-Requires Node 22.12 or newer.
+Requires Node 24 (`engines` in `package.json`; Node 22.12+ also works locally).
+
+## Deployment
+
+Hosted on **Vercel** (project `huurbaken-web`, Node 24.x, framework preset Astro via [`vercel.json`](vercel.json)).
+
+```bash
+vercel deploy --prod
+```
+
+Production environment variables:
+
+| Variable | Value | Purpose |
+|---|---|---|
+| `SITE_URL` | `https://huurbaken-web.vercel.app` | Canonical URLs, `hreflang`, sitemap, `robots.txt`, Open Graph |
+
+No secrets are committed. [`.env.example`](.env.example) lists the optional variables with empty values.
 
 ## How it was built
 
@@ -120,4 +143,8 @@ It was built AI-native with Claude Code (Claude Opus 5.5), in this order:
 6. Automated end-to-end test of the whole lead funnel: quick form, prefill, validation in both steps, API, thank-you page
 
 ### Known notes
-- `npm audit` reports advisories in `tar` and `path-to-regexp`. Both come from the build-time tooling of the official `@astrojs/vercel` adapter, and there is no non-breaking fix upstream yet. Neither is part of the code sent to visitors.
+- **Dependency audit: `npm audit` reports 0 vulnerabilities.** Four high-severity advisories came from build-time tooling of `@astrojs/vercel`. They were resolved with `overrides` in `package.json`:
+  - `path-to-regexp@6` → `6.3.0`: a patched release in the same major version (GHSA-9wv6-86v2-598j).
+  - `tar` → `^8.1.3`: `tar` is only pulled in by `@mapbox/node-pre-gyp` through `@vercel/nft`, which uses it to look up binaries during the build. The CommonJS API is unchanged, and the build and deployment were verified after the change.
+- Lead delivery runs in demo mode (see above).
+- The form also works without JavaScript, but in that mode a server-side validation error sends the visitor back to the form without an inline message. With JavaScript enabled (normal browsers), every error is shown inline.
