@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import { type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const p = c.tenantsPage;
+const icons = ['key', 'shield', 'lock', 'chat'];
+---
+<Base lang={lang} routeKey="tenants" title={p.title}>
+  <PageHero eyebrow={p.eyebrow} title={p.h1} lead={p.lead} />
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        {p.points.map((pt, i) => (
+          <article class="card reveal tenant-card">
+            <div class="icon-badge"><Icon name={icons[i]} /></div>
+            <h2>{pt.title}</h2>
+            <p>{pt.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section bg-sand">
+    <div class="container narrow">
+      <Faq items={p.faq} />
+      <p class="contact reveal">{p.contact} <a href={`mailto:${c.common.email}`}>{c.common.email}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .tenant-card h2 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); }
+  .tenant-card .icon-badge { background: #e7f0ea; color: var(--sage); border-color: #cfe0d4; }
+  .narrow { max-width: 820px; }
+  .contact { margin-top: 2rem; text-align: center; color: var(--muted); }
+  .contact a { color: var(--navy); font-weight: 600; }
+</style>

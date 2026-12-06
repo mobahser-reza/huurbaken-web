@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Skyline from '../components/Skyline.astro';
+import { type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const p = c.aboutPage;
+---
+<Base lang={lang} routeKey="about" title={p.title}>
+  <PageHero eyebrow={p.eyebrow} title={p.h1} lead={p.lead} />
+  <section class="section">
+    <div class="container story">
+      <div class="prose reveal">{p.story.map((s) => <p>{s}</p>)}</div>
+      <Skyline class="story-art reveal" />
+    </div>
+  </section>
+  <section class="section bg-navy on-dark">
+    <div class="container">
+      <div class="section-head reveal"><h2>{p.values.title}</h2></div>
+      <div class="grid grid-4">
+        {p.values.items.map((v, i) => (
+          <div class="value reveal">
+            <span class="v-num">0{i + 1}</span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal"><h2>{p.team.title}</h2></div>
+      <div class="grid grid-4">
+        {p.team.people.map((m) => (
+          <div class="person card reveal">
+            <span class="initials" aria-hidden="true">{m.initials}</span>
+            <h3>{m.name}</h3>
+            <p>{m.role}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+<style>
+  .story { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .story .prose p { font-size: 1.12rem; }
+  .story :global(.story-art) { width: 100%; height: auto; border-radius: var(--radius-lg); background: linear-gradient(#f9e9cf, #f6f1e8 70%); }
+  .value { border-top: 2px solid var(--amber); padding-top: 1.25rem; }
+  .value > * + * { margin-top: .5rem; }
+  .v-num { font-family: var(--font-display); color: var(--amber); font-size: 1.1rem; font-weight: 600; }
+  .value p { color: #b8c8d1; }
+  .person { text-align: center; }
+  .initials { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto .75rem; border-radius: 50%; background: var(--navy); color: var(--amber); font-family: var(--font-display); font-weight: 600; font-size: 1.8rem; box-shadow: 0 0 0 6px var(--sand); }
+  @media (max-width: 860px) { .story { grid-template-columns: 1fr; } }
+</style>

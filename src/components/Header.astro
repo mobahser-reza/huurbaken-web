@@ -1,0 +1,156 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { url, routes, type Lang, type RouteKey } from '../i18n/routes';
+import { t } from '../i18n/content';
+
+interface Props { lang: Lang; routeKey: RouteKey | null; }
+const { lang, routeKey } = Astro.props;
+const c = t(lang);
+const nav: { key: RouteKey; label: string }[] = [
+  { key: 'how', label: c.nav.how },
+  { key: 'tenants', label: c.nav.tenants },
+  { key: 'about', label: c.nav.about },
+  { key: 'faq', label: c.nav.faq },
+];
+// Language switch keeps the visitor on the equivalent page.
+const target = (l: Lang) => (routeKey ? routes[routeKey][l] : routes.home[l]);
+---
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a href={url('home', lang)} class="brand" aria-label="Huurbaken — home"><Logo class="brand-logo" /></a>
+
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={url(item.key, lang)} aria-current={routeKey === item.key ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <div class="lang" role="group" aria-label={c.nav.langLabel}>
+        {(['nl', 'en'] as Lang[]).map((l) => (
+          <a
+            href={target(l)}
+            hreflang={l}
+            lang={l}
+            class:list={['lang-opt', { active: l === lang }]}
+            aria-current={l === lang ? 'true' : undefined}
+            data-set-lang={l}
+            title={l === 'nl' ? 'Nederlands' : 'English'}
+          >{l.toUpperCase()}</a>
+        ))}
+      </div>
+      <a href={url('sell', lang)} class="btn header-cta">{c.nav.cta}</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-burger>
+        <span class="visually-hidden" data-label-open>{c.nav.menu}</span>
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile" hidden data-mobile>
+    <nav class="container" aria-label="Mobile">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={url(item.key, lang)} aria-current={routeKey === item.key ? 'page' : undefined}>{item.label}<Icon name="arrow" /></a></li>
+        ))}
+      </ul>
+      <a href={url('sell', lang)} class="btn btn-block">{c.nav.cta}</a>
+      <a href={`tel:${c.common.phone.replace(/\s/g, '')}`} class="mobile-phone"><Icon name="phone" /> {c.common.phone}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const menu = document.querySelector<HTMLElement>('[data-mobile]')!;
+  const setOpen = (open: boolean) => {
+    burger.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    document.documentElement.classList.toggle('menu-open', open);
+  };
+  burger.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Remember the chosen language so "/" sends returning visitors to it.
+  document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) =>
+    a.addEventListener('click', () => { try { localStorage.setItem('hb-lang', a.dataset.setLang!); } catch {} })
+  );
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgb(246 241 232 / 88%);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .site-header.scrolled { border-color: var(--stone); box-shadow: 0 6px 20px rgb(14 42 59 / 6%); }
+  .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 76px; }
+  .brand { display: inline-flex; flex: none; }
+  .brand :global(.brand-logo) { height: 34px; }
+  .nav { margin-inline: auto; }
+  .nav ul { display: flex; gap: .25rem; list-style: none; padding: 0; }
+  .nav a {
+    display: block; padding: .55rem .85rem; border-radius: 999px;
+    font-weight: 550; font-size: .97rem; text-decoration: none; color: var(--navy);
+    transition: background-color .15s ease;
+  }
+  .nav a:hover { background: var(--sand); }
+  .nav a[aria-current='page'] { background: var(--sand); box-shadow: inset 0 -2px 0 var(--amber); }
+  .actions { display: flex; align-items: center; gap: .75rem; }
+  .lang {
+    display: inline-flex; padding: 3px; border-radius: 999px;
+    background: var(--white); border: 1px solid var(--stone);
+  }
+  .lang-opt {
+    min-width: 40px; padding: .35rem .6rem; border-radius: 999px; text-align: center;
+    font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-decoration: none; color: var(--muted);
+  }
+  .lang-opt:hover { color: var(--navy); }
+  .lang-opt.active { background: var(--navy); color: var(--cream); }
+  .header-cta { min-height: 44px; padding: .6rem 1.2rem; font-size: .95rem; }
+  .burger {
+    display: none; width: 46px; height: 46px; border-radius: 12px; place-items: center;
+    background: var(--white); border: 1px solid var(--stone); color: var(--navy); cursor: pointer;
+  }
+  .burger :global(svg) { width: 22px; height: 22px; grid-area: 1 / 1; }
+  .burger :global(.i-close) { display: none; }
+  .burger[aria-expanded='true'] :global(.i-open) { display: none; }
+  .burger[aria-expanded='true'] :global(.i-close) { display: block; }
+
+  .mobile { border-top: 1px solid var(--stone); background: var(--cream); max-height: calc(100dvh - 76px); overflow-y: auto; }
+  .mobile nav { padding-block: 1rem 1.75rem; display: grid; gap: 1rem; }
+  .mobile ul { list-style: none; padding: 0; }
+  .mobile li a {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem .25rem; border-bottom: 1px solid var(--stone);
+    font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--navy); text-decoration: none;
+  }
+  .mobile li a :global(svg) { width: 20px; color: var(--amber-600); }
+  .mobile-phone { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; font-weight: 600; color: var(--navy); text-decoration: none; }
+  .mobile-phone :global(svg) { width: 18px; }
+
+  @media (max-width: 960px) {
+    .nav, .header-cta { display: none; }
+    .burger { display: grid; }
+    .actions { margin-left: auto; }
+  }
+  @media (max-width: 380px) {
+    .brand :global(.brand-logo) { height: 28px; }
+    .actions { gap: .5rem; }
+  }
+  :global(html.menu-open) { overflow: hidden; }
+  @media (min-width: 961px) { .mobile { display: none; } }
+</style>

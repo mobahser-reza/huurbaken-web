@@ -1,0 +1,300 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Skyline from '../components/Skyline.astro';
+import QuickForm from '../components/QuickForm.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { url, type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const h = c.home;
+const typeIcons = ['apartment', 'building', 'mixed', 'portfolio'];
+---
+<Base lang={lang} routeKey="home" title={h.title}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">{h.hero.eyebrow}</span>
+        <h1>{h.hero.h1a} <span class="accent">{h.hero.h1b}</span></h1>
+        <p class="lead">{h.hero.lead}</p>
+        <ul class="trust">
+          {h.hero.trust.map((x) => <li><Icon name="check" />{x}</li>)}
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <Skyline class="skyline" />
+        <div class="hero-form"><QuickForm lang={lang} /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-wrap" aria-label="Huurbaken in numbers">
+    <div class="container">
+      <dl class="stats">
+        {h.stats.map((s) => (
+          <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">{h.why.eyebrow}</span>
+        <h2>{h.why.title}</h2>
+        <p class="lead">{h.why.lead}</p>
+      </div>
+      <div class="grid grid-3">
+        {h.why.items.map((item) => (
+          <article class="card reveal">
+            <div class="icon-badge"><Icon name={item.icon} /></div>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="section bg-navy on-dark how">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">{h.how.eyebrow}</span>
+        <h2>{h.how.title}</h2>
+      </div>
+      <ol class="steps">
+        {h.how.steps.map((s, i) => (
+          <li class="reveal">
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="how-actions reveal">
+        <a href={url('sell', lang)} class="btn">{c.nav.cta} <Icon name="arrow" /></a>
+        <a href={url('how', lang)} class="btn btn-ghost">{h.how.cta}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE BUY -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">{h.buy.eyebrow}</span>
+        <h2>{h.buy.title}</h2>
+        <p class="lead">{h.buy.lead}</p>
+      </div>
+      <div class="buy-grid">
+        <div class="grid grid-2 types">
+          {h.buy.types.map((ty, i) => (
+            <a class="type card reveal" href={`${url('sell', lang)}?type=${['apartment', 'building', 'mixed', 'portfolio'][i]}`}>
+              <div class="icon-badge"><Icon name={typeIcons[i]} /></div>
+              <h3>{ty.title}</h3>
+              <p>{ty.text}</p>
+              <span class="type-link">{c.nav.cta} <Icon name="arrow" /></span>
+            </a>
+          ))}
+        </div>
+        <aside class="situations reveal">
+          <h3>{h.buy.situations.title}</h3>
+          <ul class="check-list">
+            {h.buy.situations.items.map((s) => <li>{s}</li>)}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="section bg-sand">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow">{h.compare.eyebrow}</span>
+        <h2>{h.compare.title}</h2>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="compare">
+          <thead>
+            <tr>{h.compare.headers.map((th, i) => <th scope="col" class:list={{ us: i === 1 }}>{i === 0 ? <span class="visually-hidden">—</span> : th}</th>)}</tr>
+          </thead>
+          <tbody>
+            {h.compare.rows.map((r) => (
+              <tr>
+                <th scope="row">{r[0]}</th>
+                <td class="us"><Icon name="check" />{r[1]}</td>
+                <td>{r[2]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">{h.testimonials.eyebrow}</span>
+        <h2>{h.testimonials.title}</h2>
+      </div>
+      <div class="grid grid-3">
+        {h.testimonials.items.map((q) => (
+          <figure class="quote card reveal">
+            <span class="q-mark" aria-hidden="true">“</span>
+            <blockquote><p>{q.quote}</p></blockquote>
+            <figcaption>
+              <span class="avatar" aria-hidden="true">{q.name.charAt(0)}</span>
+              <span><b>{q.name}</b><br /><small>{q.place}</small></span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- REGIONS -->
+  <section class="section bg-sand regions">
+    <div class="container regions-grid">
+      <div class="reveal">
+        <span class="eyebrow">{h.regions.eyebrow}</span>
+        <h2>{h.regions.title}</h2>
+        <p class="lead">{h.regions.note}</p>
+      </div>
+      <ul class="cities reveal">
+        {h.regions.cities.map((city) => <li><Icon name="pin" />{city}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container faq-grid">
+      <div class="reveal">
+        <span class="eyebrow">{h.faqTeaser.eyebrow}</span>
+        <h2>{h.faqTeaser.title}</h2>
+        <p class="faq-more"><a href={url('faq', lang)} class="btn btn-ghost">{c.common.readAll} <Icon name="arrow" /></a></p>
+      </div>
+      <div class="reveal"><Faq items={c.faq.slice(0, 5)} /></div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 5rem);
+    background:
+      radial-gradient(900px 420px at 85% 0%, rgb(242 163 58 / 18%), transparent 70%),
+      var(--cream);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .hero-copy > * + * { margin-top: 1.3rem; }
+  .hero h1 .accent { display: block; color: var(--navy-700); font-style: italic; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+  .trust { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+  .trust li { display: inline-flex; gap: .45rem; align-items: center; font-weight: 600; font-size: .95rem; color: var(--navy); }
+  .trust :global(svg) { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--sage); color: white; stroke-width: 3; }
+  .hero-visual { position: relative; }
+  .hero-visual :global(.skyline) { width: 100%; height: auto; border-radius: var(--radius-lg); background: linear-gradient(#f9e9cf, #f6f1e8 70%); }
+  .hero-form { position: relative; margin: -5.5rem 1.25rem 0; }
+
+  /* Stats */
+  .stats-wrap { background: var(--navy); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stats div { padding: 1.75rem 1.25rem; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; border-left: 1px solid rgb(255 255 255 / 10%); }
+  .stats div:first-child { border-left: 0; }
+  .stats dd { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 3.5vw, 2.5rem); color: var(--amber); line-height: 1.1; }
+  .stats dt { color: #b8c8d1; font-size: .95rem; }
+
+  /* How */
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; counter-reset: s; }
+  .steps li { position: relative; padding: 1.6rem; border-radius: var(--radius-lg); background: rgb(255 255 255 / 5%); border: 1px solid rgb(255 255 255 / 10%); }
+  .steps li > * + * { margin-top: .6rem; }
+  .steps .num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--amber); color: var(--navy); font-weight: 750; font-size: .95rem; }
+  .steps p { color: #b8c8d1; }
+  .steps li:not(:last-child)::after {
+    content: ''; position: absolute; top: 2.95rem; right: -1.25rem; width: 1.25rem; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--amber) 0 4px, transparent 4px 8px);
+  }
+  .how-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+
+  /* Buy */
+  .buy-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.5rem; align-items: start; }
+  .types { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .type { text-decoration: none; display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .type:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--navy); }
+  .type p { flex: 1; }
+  .type-link { display: inline-flex; gap: .4rem; align-items: center; font-weight: 650; color: var(--navy-700); font-size: .95rem; }
+  .type-link :global(svg) { width: 17px; transition: transform .2s; }
+  .type:hover .type-link :global(svg) { transform: translateX(3px); }
+  .situations { position: sticky; top: 100px; background: var(--navy); color: #d7e2e8; border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2rem); }
+  .situations h3 { color: var(--cream); margin-bottom: 1.25rem; }
+
+  /* Compare */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--stone); background: var(--white); box-shadow: var(--shadow); max-width: 920px; margin-inline: auto; }
+  .compare { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .compare th, .compare td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--sand); vertical-align: middle; }
+  .compare tbody tr:last-child > * { border-bottom: 0; }
+  .compare thead th { font-family: var(--font-display); font-size: 1.15rem; color: var(--navy); background: var(--cream); }
+  .compare thead th.us { background: var(--navy); color: var(--cream); }
+  .compare tbody th { font-weight: 600; color: var(--navy); width: 34%; }
+  .compare td { color: var(--muted); }
+  .compare td.us { background: #fff8ec; color: var(--navy); font-weight: 650; }
+  .compare td.us :global(svg) { display: inline-block; width: 18px; height: 18px; margin-right: .5rem; vertical-align: -3px; color: var(--sage); stroke-width: 3; }
+
+  /* Quotes */
+  .quote { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
+  .q-mark { font-family: var(--font-display); font-size: 4.5rem; line-height: .6; height: 2rem; color: var(--amber); font-weight: 600; }
+  .quote blockquote { flex: 1; }
+  .quote blockquote p { color: var(--ink); font-size: 1.02rem; }
+  .quote figcaption { display: flex; gap: .8rem; align-items: center; line-height: 1.35; color: var(--navy); }
+  .quote small { color: var(--muted); font-size: .85rem; }
+  .avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sand); font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--brick); }
+
+  /* Regions */
+  .regions-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: center; }
+  .regions-grid > div > * + * { margin-top: 1rem; }
+  .cities { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .cities li { display: flex; gap: .5rem; align-items: center; padding: .8rem 1rem; background: var(--white); border: 1px solid var(--stone); border-radius: 12px; font-weight: 600; color: var(--navy); }
+  .cities :global(svg) { width: 18px; color: var(--brick); flex: none; }
+
+  /* FAQ teaser */
+  .faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .faq-grid > div:first-child > * + * { margin-top: 1rem; }
+  .faq-more { margin-top: 1.5rem !important; }
+
+  @media (max-width: 1024px) {
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .steps li:nth-child(2)::after { display: none; }
+    .buy-grid { grid-template-columns: 1fr; }
+    .situations { position: static; }
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { max-width: 620px; width: 100%; margin-inline: auto; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats div:nth-child(3) { border-left: 0; }
+    .stats div:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 10%); }
+    .regions-grid, .faq-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; }
+    .steps li::after { display: none; }
+    .hero-form { margin: -3rem .5rem 0; }
+    .cities { grid-template-columns: repeat(2, 1fr); }
+    .stats div { padding: 1.25rem .75rem; }
+  }
+</style>

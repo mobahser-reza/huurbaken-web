@@ -1,0 +1,13 @@
+---
+import logo from '../../public/brand/huurbaken-logo.svg?raw';
+import logoInverse from '../../public/brand/huurbaken-logo-inverse.svg?raw';
+interface Props { inverse?: boolean; class?: string; }
+const { inverse = false, class: cls } = Astro.props;
+// Strip fixed width/height so CSS controls the size.
+const svg = (inverse ? logoInverse : logo).replace(/ width="\d+" height="\d+"/, '');
+---
+<span class:list={['logo', cls]} set:html={svg} />
+<style>
+  .logo { display: inline-block; line-height: 0; }
+  .logo :global(svg) { height: 100%; width: auto; }
+</style>

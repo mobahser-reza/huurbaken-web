@@ -1,0 +1,77 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { url, type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="top">
+      <div class="about">
+        <a href={url('home', lang)} aria-label="Huurbaken — home"><Logo inverse class="f-logo" /></a>
+        <p>{c.footer.about}</p>
+        <a href={url('sell', lang)} class="btn">{c.nav.cta} <Icon name="arrow" /></a>
+      </div>
+      <div class="col">
+        <h2>{c.footer.sellers}</h2>
+        <ul>
+          <li><a href={url('sell', lang)}>{c.nav.cta}</a></li>
+          <li><a href={url('how', lang)}>{c.nav.how}</a></li>
+          <li><a href={url('faq', lang)}>{c.nav.faq}</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h2>{c.footer.company}</h2>
+        <ul>
+          <li><a href={url('about', lang)}>{c.nav.about}</a></li>
+          <li><a href={url('tenants', lang)}>{c.nav.tenants}</a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h2>{c.footer.contact}</h2>
+        <ul class="contact">
+          <li><a href={`tel:${c.common.phone.replace(/\s/g, '')}`}><Icon name="phone" />{c.common.phone}</a></li>
+          <li><a href={`mailto:${c.common.email}`}><Icon name="mail" />{c.common.email}</a></li>
+          <li><span><Icon name="pin" />Musterstraße 12, 10117 Berlin</span></li>
+          <li class="hours">{c.common.hours}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <p>© {year} Huurbaken GmbH. {c.footer.rights}</p>
+      <ul>
+        <li><a href={url('privacy', lang)}>{c.privacyPage.title}</a></li>
+        <li><a href={url('imprint', lang)}>{c.imprintPage.title}</a></li>
+      </ul>
+    </div>
+    <p class="demo">{c.footer.demo}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #a9bac4; padding-block: clamp(3.5rem, 7vw, 5rem) 2rem; font-size: .95rem; }
+  .top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 2.5rem; }
+  .about > * + * { margin-top: 1.25rem; }
+  .about p { max-width: 36ch; }
+  .about :global(.f-logo) { height: 36px; }
+  h2 { font-family: var(--font-body); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 1rem; }
+  ul { list-style: none; padding: 0; display: grid; gap: .6rem; }
+  a { text-decoration: none; }
+  .col a:hover { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+  .contact a, .contact span { display: inline-flex; gap: .55rem; align-items: center; word-break: break-word; }
+  .contact :global(svg) { width: 17px; flex: none; color: var(--amber); }
+  .hours { padding-left: 1.6rem; color: #7f939f; }
+  .bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 10%);
+  }
+  .bottom ul { display: flex; gap: 1.5rem; }
+  .bottom a:hover { color: var(--cream); }
+  .demo { margin-top: 1rem; font-size: .8rem; color: #6d808c; }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+</style>

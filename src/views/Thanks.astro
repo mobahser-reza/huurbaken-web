@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url, type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const p = c.thanks;
+---
+<Base lang={lang} routeKey="thanks" title={p.title} noindex>
+  <section class="thanks">
+    <div class="container inner">
+      <div class="badge"><Icon name="check" /></div>
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+      <div class="card next">
+        <h2>{p.next}</h2>
+        <ol>{p.steps.map((s, i) => <li><span>{i + 1}</span>{s}</li>)}</ol>
+      </div>
+      <div class="actions">
+        <a href={url('home', lang)} class="btn btn-navy">{p.back}</a>
+        <a href={`tel:${c.common.phone.replace(/\s/g, '')}`} class="btn btn-ghost"><Icon name="phone" />{c.common.phone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .thanks { padding-block: clamp(3rem, 8vw, 6rem); background: radial-gradient(700px 320px at 50% 0%, rgb(95 138 110 / 16%), transparent 70%), var(--cream); }
+  .inner { max-width: 720px; text-align: center; display: grid; gap: 1.25rem; justify-items: center; }
+  .badge { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: white; box-shadow: 0 0 0 10px rgb(95 138 110 / 18%); animation: pop .5s ease both; }
+  .badge :global(svg) { width: 42px; height: 42px; stroke-width: 2.6; }
+  h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); }
+  .next { text-align: left; width: 100%; margin-top: .75rem; }
+  .next h2 { font-size: 1.3rem; }
+  .next ol { list-style: none; padding: 0; display: grid; gap: .8rem; margin-top: 1rem; }
+  .next li { display: flex; gap: .8rem; align-items: center; color: var(--ink); }
+  .next li span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--amber); color: var(--navy); font-weight: 750; font-size: .85rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>

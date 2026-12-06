@@ -1,0 +1,203 @@
+---
+import Icon from './Icon.astro';
+import { url, type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const f = c.sell.form;
+const opt = (s: string) => `<span class="opt">(${s})</span>`;
+---
+<form
+  class="lead-form"
+  action="/api/lead"
+  method="post"
+  novalidate
+  data-lead-form
+  data-errors={JSON.stringify(f.errors)}
+  data-thanks={url('thanks', lang)}
+  data-sending={f.sending}
+>
+  <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="source" value="" data-source />
+  <!-- Honeypot: humans never see or fill this. -->
+  <div class="hp" aria-hidden="true">
+    <label for="lf-website">Website</label>
+    <input id="lf-website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="progress" data-progress hidden>
+    <div class="progress-text">
+      <span>{f.stepLabel} <b data-step-num>1</b> {f.of} 2</span>
+      <span data-step-title>{f.step1}</span>
+    </div>
+    <div class="bar"><span data-bar></span></div>
+  </div>
+
+  <fieldset class="step" data-step="1">
+    <legend class="step-legend">1 · {f.step1}</legend>
+
+    <div class="field" data-field>
+      <span class="label" id="lf-type-label">{f.type}</span>
+      <div class="types" role="radiogroup" aria-labelledby="lf-type-label">
+        {Object.entries(c.propertyTypes).map(([v, label]) => (
+          <label class="type-opt">
+            <input type="radio" name="propertyType" value={v} required />
+            <span><Icon name={v === 'other' ? 'home' : v} />{label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="error" data-msg="type">{f.errors.type}</p>
+    </div>
+
+    <div class="grid-form">
+      <div class="field span-2" data-field>
+        <label for="lf-street">{f.street} <Fragment set:html={opt(f.optional)} /></label>
+        <input id="lf-street" name="street" class="input" autocomplete="street-address" placeholder={f.streetPh} maxlength="120" />
+      </div>
+      <div class="field" data-field>
+        <label for="lf-postcode">{f.postcode}</label>
+        <input id="lf-postcode" name="postcode" class="input" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required placeholder={f.postcodePh} />
+        <p class="error">{f.errors.postcode}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-city">{f.city}</label>
+        <input id="lf-city" name="city" class="input" autocomplete="address-level2" required maxlength="80" placeholder={f.cityPh} />
+        <p class="error">{f.errors.required}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-units">{f.units}</label>
+        <input id="lf-units" name="units" class="input" type="number" inputmode="numeric" min="1" max="9999" required value="1" />
+        <p class="hint">{f.unitsHint}</p>
+        <p class="error">{f.errors.number}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-size">{f.size} <Fragment set:html={opt(f.optional)} /></label>
+        <input id="lf-size" name="size" class="input" type="number" inputmode="numeric" min="10" max="999999" />
+        <p class="hint">{f.sizeHint}</p>
+        <p class="error">{f.errors.number}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-status">{f.status}</label>
+        <select id="lf-status" name="rentalStatus" class="input">
+          {Object.entries(c.rentalStatus).map(([v, label]) => <option value={v}>{label}</option>)}
+        </select>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-timeline">{f.timeline}</label>
+        <select id="lf-timeline" name="timeline" class="input">
+          {Object.entries(c.timeline).map(([v, label]) => <option value={v}>{label}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div class="step-actions">
+      <button type="button" class="btn btn-navy" data-next>{f.next} <Icon name="arrow" /></button>
+    </div>
+  </fieldset>
+
+  <fieldset class="step" data-step="2">
+    <legend class="step-legend">2 · {f.step2}</legend>
+    <div class="grid-form">
+      <div class="field span-2" data-field>
+        <label for="lf-name">{f.name}</label>
+        <input id="lf-name" name="name" class="input" autocomplete="name" required minlength="2" maxlength="100" placeholder={f.namePh} />
+        <p class="error">{f.errors.required}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-email">{f.email}</label>
+        <input id="lf-email" name="email" class="input" type="email" autocomplete="email" required maxlength="160" placeholder={f.emailPh} />
+        <p class="error">{f.errors.email}</p>
+      </div>
+      <div class="field" data-field>
+        <label for="lf-phone">{f.phone} <Fragment set:html={opt(f.optional)} /></label>
+        <input id="lf-phone" name="phone" class="input" type="tel" autocomplete="tel" maxlength="30" placeholder={f.phonePh} />
+        <p class="hint">{f.phoneHint}</p>
+        <p class="error">{f.errors.phone}</p>
+      </div>
+      <div class="field span-2" data-field>
+        <label for="lf-time">{f.contactTime}</label>
+        <select id="lf-time" name="contactTime" class="input">
+          {Object.entries(c.contactTime).map(([v, label]) => <option value={v}>{label}</option>)}
+        </select>
+      </div>
+      <div class="field span-2" data-field>
+        <label for="lf-message">{f.message} <Fragment set:html={opt(f.optional)} /></label>
+        <textarea id="lf-message" name="message" class="input" maxlength="2000" placeholder={f.messagePh}></textarea>
+      </div>
+      <div class="field span-2 consent" data-field>
+        <label class="check">
+          <input type="checkbox" name="consent" value="yes" required />
+          <span>{f.consent} <a href={url('privacy', lang)} target="_blank">{f.consentLink}</a>.</span>
+        </label>
+        <p class="error">{f.errors.consent}</p>
+      </div>
+    </div>
+
+    <p class="form-error" role="alert" data-form-error hidden>{f.errors.generic}</p>
+
+    <div class="step-actions">
+      <button type="button" class="btn btn-ghost" data-back hidden><Icon name="arrowLeft" /> {f.back}</button>
+      <button type="submit" class="btn" data-submit>{f.submit} <Icon name="arrow" /></button>
+    </div>
+  </fieldset>
+</form>
+
+<script>
+  import { initLeadForm } from '../scripts/lead-form';
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach(initLeadForm);
+</script>
+
+<style>
+  .lead-form { display: grid; gap: 1.5rem; }
+  .step { border: 0; padding: 0; min-width: 0; display: grid; gap: 1.4rem; }
+  .step + .step { padding-top: 1.5rem; border-top: 1px dashed var(--stone); }
+  :global(.js) .lead-form.enhanced .step + .step { padding-top: 0; border-top: 0; }
+  .step-legend { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--navy); margin-bottom: .25rem; padding: 0; }
+  :global(.js) .lead-form.enhanced .step-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .label { font-weight: 600; font-size: .95rem; color: var(--navy); }
+  .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+  .span-2 { grid-column: 1 / -1; }
+  .lead-form :global(.opt) { font-weight: 400; color: var(--muted); font-size: .85rem; }
+
+  .types { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; }
+  @media (max-width: 700px) {
+    .types { grid-template-columns: 1fr 1fr; }
+    .type-opt:last-child { grid-column: 1 / -1; }
+    .type-opt:last-child span { flex-direction: row; align-items: center; }
+  }
+  .type-opt { position: relative; cursor: pointer; }
+  .type-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .type-opt span {
+    display: flex; flex-direction: column; gap: .5rem; height: 100%;
+    padding: .9rem; border-radius: 12px; border: 1.5px solid var(--stone); background: var(--white);
+    font-size: .9rem; font-weight: 550; line-height: 1.3; color: var(--navy);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+  }
+  .type-opt span :global(svg) { width: 26px; height: 26px; color: var(--navy-700); }
+  .type-opt:hover span { border-color: #c2b59d; }
+  .type-opt input:checked + span { border-color: var(--navy); background: #fff8ec; box-shadow: inset 0 0 0 1px var(--navy); }
+  .type-opt input:checked + span :global(svg) { color: var(--amber-600); }
+  .type-opt input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .field.invalid .type-opt span { border-color: var(--brick); }
+
+  .check { display: flex; gap: .75rem; align-items: flex-start; font-size: .9rem; color: var(--muted); font-weight: 400; cursor: pointer; }
+  .check input { flex: none; width: 22px; height: 22px; margin-top: .1rem; accent-color: var(--navy); cursor: pointer; }
+  .check a { color: var(--navy-700); }
+
+  .step-actions { display: flex; gap: .75rem; justify-content: space-between; flex-wrap: wrap; }
+  .step-actions .btn:last-child { margin-left: auto; }
+  .form-error { padding: .9rem 1rem; border-radius: 12px; background: #fbe9e4; color: #8a3523; font-weight: 500; }
+
+  .progress { display: grid; gap: .6rem; }
+  .progress-text { display: flex; justify-content: space-between; font-size: .9rem; color: var(--muted); }
+  .progress-text span:last-child { font-family: var(--font-display); font-weight: 600; color: var(--navy); font-size: 1.05rem; }
+  .bar { height: 6px; background: var(--sand); border-radius: 999px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 50%; background: var(--amber); border-radius: inherit; transition: width .35s ease; }
+
+  @media (max-width: 560px) {
+    .grid-form { grid-template-columns: 1fr; }
+    .step-actions { flex-direction: column-reverse; }
+    .step-actions .btn { width: 100%; margin: 0; }
+  }
+</style>

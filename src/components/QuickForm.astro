@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import { url, type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const h = c.home.hero;
+---
+<!-- First step of the funnel: a GET form that pre-fills the full form on the sell page. -->
+<form class="quick" action={url('sell', lang)} method="get">
+  <p class="q-title">{h.formTitle}</p>
+  <div class="row">
+    <div class="field">
+      <label for="q-type">{h.formType}</label>
+      <select id="q-type" name="type" class="input" required>
+        {Object.entries(c.propertyTypes).map(([v, label]) => <option value={v}>{label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="q-postcode">{h.formPostcode}</label>
+      <input id="q-postcode" name="postcode" class="input" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder={h.formPostcodePh} />
+    </div>
+  </div>
+  <button class="btn btn-block" type="submit">{h.formSubmit} <Icon name="arrow" /></button>
+  <p class="note"><Icon name="lock" />{h.formNote}</p>
+</form>
+
+<style>
+  .quick {
+    position: relative; display: grid; gap: 1rem;
+    background: var(--white); border: 1px solid var(--stone); border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 1.75rem); box-shadow: var(--shadow-lg);
+  }
+  .q-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; color: var(--navy); }
+  .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: .85rem; }
+  .note { display: flex; gap: .45rem; align-items: center; justify-content: center; font-size: .85rem; color: var(--muted); }
+  .note :global(svg) { width: 15px; color: var(--sage); }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+</style>

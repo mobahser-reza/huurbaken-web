@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string }[]; jsonLd?: boolean; }
+const { items, jsonLd = false } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+<div class="faq">
+  {items.map((item, i) => (
+    <details name="faq" open={i === 0}>
+      <summary><span>{item.q}</span><Icon name="plus" /></summary>
+      <p>{item.a}</p>
+    </details>
+  ))}
+</div>
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+<style>
+  .faq { display: grid; gap: .75rem; }
+  details { background: var(--white); border: 1px solid var(--stone); border-radius: 16px; transition: border-color .2s, box-shadow .2s; }
+  details[open] { border-color: var(--navy); box-shadow: var(--shadow); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.15rem 1.35rem; font-weight: 600; font-size: 1.05rem; color: var(--navy);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; width: 22px; height: 22px; color: var(--amber-600); transition: transform .2s ease; }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { padding: 0 1.35rem 1.3rem; color: var(--muted); max-width: 70ch; }
+</style>

@@ -1,0 +1,81 @@
+---
+/**
+ * Procedural illustration of a row of German Altbau facades.
+ * Lit (amber) windows = occupied homes: tenants stay.
+ */
+interface Props { class?: string; }
+const { class: cls } = Astro.props;
+
+type B = { x: number; w: number; floors: number; cols: number; fill: string; trim: string; roof: 'gable' | 'mansard' | 'flat' | 'step'; door?: number };
+const groundY = 400;
+const floorH = 54;
+const buildings: B[] = [
+  { x: 10, w: 128, floors: 4, cols: 3, fill: '#E7D6BA', trim: '#CDB894', roof: 'mansard' },
+  { x: 138, w: 124, floors: 5, cols: 3, fill: '#B5543A', trim: '#93402B', roof: 'gable', door: 1 },
+  { x: 262, w: 150, floors: 4, cols: 4, fill: '#1F4D66', trim: '#153A50', roof: 'step' },
+  { x: 412, w: 138, floors: 5, cols: 3, fill: '#8FAF98', trim: '#6F8F7A', roof: 'flat', door: 1 },
+];
+// Deterministic "random" lit windows.
+const lit = (i: number, f: number, c: number) => ((i * 7 + f * 13 + c * 5) % 5 === 0) || ((i + f + c) % 6 === 1);
+
+const shapes = buildings.map((b, i) => {
+  const top = groundY - b.floors * floorH - 14;
+  const parts: string[] = [];
+  // body
+  parts.push(`<rect x="${b.x}" y="${top}" width="${b.w}" height="${groundY - top}" fill="${b.fill}"/>`);
+  // cornice
+  parts.push(`<rect x="${b.x - 4}" y="${top - 6}" width="${b.w + 8}" height="10" rx="2" fill="${b.trim}"/>`);
+  // floor bands
+  for (let f = 1; f < b.floors; f++) parts.push(`<rect x="${b.x}" y="${groundY - f * floorH - 4}" width="${b.w}" height="3" fill="${b.trim}" opacity=".55"/>`);
+  // roof
+  const cx = b.x + b.w / 2;
+  if (b.roof === 'gable') parts.push(`<path d="M${b.x - 4} ${top - 6} L${cx} ${top - 62} L${b.x + b.w + 4} ${top - 6} Z" fill="${b.trim}"/><circle cx="${cx}" cy="${top - 30}" r="9" fill="#F6F1E8"/><circle cx="${cx}" cy="${top - 30}" r="5" fill="#F2A33A"/>`);
+  if (b.roof === 'mansard') parts.push(`<path d="M${b.x + 2} ${top - 6} L${b.x + 16} ${top - 44} H${b.x + b.w - 16} L${b.x + b.w - 2} ${top - 6} Z" fill="#0E2A3B"/><rect x="${cx - 32}" y="${top - 36}" width="16" height="22" rx="8" fill="#F6F1E8"/><rect x="${cx + 16}" y="${top - 36}" width="16" height="22" rx="8" fill="#F2A33A"/>`);
+  if (b.roof === 'step') {
+    const s = b.w / 5;
+    parts.push(`<path d="M${b.x} ${top - 6} V${top - 26} H${b.x + s} V${top - 46} H${b.x + 2 * s} V${top - 66} H${b.x + 3 * s} V${top - 46} H${b.x + 4 * s} V${top - 26} H${b.x + b.w} V${top - 6} Z" fill="${b.trim}"/><rect x="${cx - 7}" y="${top - 56}" width="14" height="20" rx="7" fill="#F2A33A"/>`);
+  }
+  if (b.roof === 'flat') parts.push(`<rect x="${b.x + 10}" y="${top - 26}" width="22" height="20" fill="${b.trim}"/><rect x="${b.x + b.w - 40}" y="${top - 18}" width="10" height="12" fill="${b.trim}"/>`);
+  // windows
+  const padX = 18, gap = (b.w - padX * 2) / b.cols;
+  const ww = Math.min(22, gap - 12), wh = 30;
+  for (let f = 0; f < b.floors; f++) {
+    for (let c = 0; c < b.cols; c++) {
+      const wx = b.x + padX + gap * c + (gap - ww) / 2;
+      const wy = groundY - (f + 1) * floorH + 12;
+      if (f === 0 && b.door !== undefined && c === b.door) {
+        parts.push(`<rect x="${wx - 3}" y="${groundY - 44}" width="${ww + 6}" height="44" rx="${(ww + 6) / 2}" fill="#0E2A3B"/><rect x="${wx + ww / 2 - 1}" y="${groundY - 34}" width="2" height="34" fill="#F6F1E8" opacity=".35"/>`);
+        continue;
+      }
+      const on = lit(i, f, c);
+      parts.push(`<rect x="${wx - 3}" y="${wy - 3}" width="${ww + 6}" height="${wh + 6}" rx="3" fill="${b.trim}"/>`);
+      parts.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="2" fill="${on ? '#F2A33A' : '#F6F1E8'}" ${on ? 'class="lit"' : ''}/>`);
+      parts.push(`<rect x="${wx + ww / 2 - .75}" y="${wy}" width="1.5" height="${wh}" fill="${b.trim}" opacity=".5"/>`);
+      if (f > 0 && (f + c + i) % 4 === 0) parts.push(`<rect x="${wx - 6}" y="${wy + wh}" width="${ww + 12}" height="5" rx="1.5" fill="#0E2A3B" opacity=".75"/>`);
+    }
+  }
+  return parts.join('');
+}).join('');
+---
+<svg class={cls} viewBox="0 0 560 420" role="img" aria-label="Illustration: a row of rented apartment buildings with lit windows">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F2A33A" stop-opacity=".45" />
+      <stop offset="1" stop-color="#F2A33A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="470" cy="70" r="70" fill="url(#glow)" />
+  <circle cx="470" cy="70" r="22" fill="#F2A33A" />
+  <g set:html={shapes} />
+  <rect x="0" y="398" width="560" height="22" fill="#0E2A3B" />
+  <rect x="0" y="398" width="560" height="4" fill="#153A50" />
+  <g fill="#5F8A6E">
+    <circle cx="128" cy="380" r="18" /><rect x="126" y="384" width="4" height="16" fill="#0E2A3B" />
+    <circle cx="404" cy="376" r="22" /><rect x="402" y="382" width="4" height="18" fill="#0E2A3B" />
+  </g>
+</svg>
+<style>
+  svg :global(.lit) { animation: flicker 6s ease-in-out infinite; }
+  svg :global(.lit:nth-of-type(3n)) { animation-delay: 2s; }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: .82; } }
+</style>

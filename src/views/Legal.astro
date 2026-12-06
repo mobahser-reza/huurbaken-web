@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; page: 'privacy' | 'imprint'; }
+const { lang, page } = Astro.props;
+const c = t(lang);
+const title = page === 'privacy' ? c.privacyPage.title : c.imprintPage.title;
+const h1 = page === 'privacy' ? c.privacyPage.h1 : c.imprintPage.h1;
+const eyebrow = lang === 'nl' ? 'Juridisch' : 'Legal';
+const updated = lang === 'nl' ? 'Laatst bijgewerkt: december 2026' : 'Last updated: December 2026';
+---
+<Base lang={lang} routeKey={page} title={title}>
+  <PageHero eyebrow={eyebrow} title={h1} lead={updated} />
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <p class="note">{c.footer.demo}</p>
+
+        {page === 'imprint' && lang === 'en' && (
+          <>
+            <h2>Information pursuant to § 5 DDG</h2>
+            <p>Huurbaken GmbH<br />Musterstraße 12<br />10117 Berlin<br />Germany</p>
+            <h3>Represented by</h3>
+            <p>Jana Hoekstra (Managing Director)</p>
+            <h3>Contact</h3>
+            <p>Phone: {c.common.phone}<br />Email: <a href={`mailto:${c.common.email}`}>{c.common.email}</a></p>
+            <h3>Register entry</h3>
+            <p>Commercial register: Amtsgericht Berlin-Charlottenburg<br />Registration number: HRB 000000 B (example)</p>
+            <h3>VAT ID</h3>
+            <p>VAT identification number pursuant to § 27a UStG: DE000000000 (example)</p>
+            <h3>Responsible for content pursuant to § 18 (2) MStV</h3>
+            <p>Jana Hoekstra, address as above.</p>
+            <h2>Dispute resolution</h2>
+            <p>We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.</p>
+          </>
+        )}
+
+        {page === 'imprint' && lang === 'nl' && (
+          <>
+            <h2>Gegevens conform § 5 DDG</h2>
+            <p>Huurbaken GmbH<br />Musterstraße 12<br />10117 Berlijn<br />Duitsland</p>
+            <h3>Vertegenwoordigd door</h3>
+            <p>Jana Hoekstra (algemeen directeur)</p>
+            <h3>Contact</h3>
+            <p>Telefoon: {c.common.phone}<br />E-mail: <a href={`mailto:${c.common.email}`}>{c.common.email}</a></p>
+            <h3>Handelsregister</h3>
+            <p>Registergerecht: Amtsgericht Berlin-Charlottenburg<br />Registernummer: HRB 000000 B (voorbeeld)</p>
+            <h3>Btw-nummer</h3>
+            <p>Btw-identificatienummer conform § 27a UStG: DE000000000 (voorbeeld)</p>
+            <h3>Verantwoordelijk voor de inhoud conform § 18 lid 2 MStV</h3>
+            <p>Jana Hoekstra, adres zoals hierboven.</p>
+            <h2>Geschillenbeslechting</h2>
+            <p>Wij zijn niet bereid of verplicht deel te nemen aan geschillenbeslechting voor een consumentengeschillencommissie.</p>
+          </>
+        )}
+
+        {page === 'privacy' && lang === 'en' && (
+          <>
+            <h2>1. Controller</h2>
+            <p>Huurbaken GmbH, Musterstraße 12, 10117 Berlin, Germany — <a href={`mailto:${c.common.email}`}>{c.common.email}</a>.</p>
+            <h2>2. What we process and why</h2>
+            <p>When you request an offer we process the details you enter: property type, address, size, rental status, your name, email address, optional phone number and message. We use them solely to contact you about a possible purchase of your property (Art. 6 (1)(b) GDPR — pre-contractual steps — and Art. 6 (1)(a) GDPR — your consent).</p>
+            <h2>3. Hosting and server logs</h2>
+            <p>This website is hosted by Vercel Inc. When you visit, technically necessary data (IP address, time, browser) is processed briefly in server logs to deliver the site securely (Art. 6 (1)(f) GDPR). Lead data is not shared with any third party for marketing.</p>
+            <h2>4. Cookies, fonts and tracking</h2>
+            <p>We use no tracking cookies and no analytics. Fonts are self-hosted, so no data is sent to font providers. Your language choice is stored only in your browser’s local storage.</p>
+            <h2>5. Retention</h2>
+            <p>We delete your enquiry after 12 months if no purchase results, or earlier on request, unless statutory retention periods apply.</p>
+            <h2>6. Your rights</h2>
+            <p>You have the right to access, rectification, erasure, restriction, data portability and objection, and to withdraw your consent at any time with effect for the future. You may also lodge a complaint with a supervisory authority, e.g. the Berlin Commissioner for Data Protection and Freedom of Information.</p>
+          </>
+        )}
+
+        {page === 'privacy' && lang === 'nl' && (
+          <>
+            <h2>1. Verwerkingsverantwoordelijke</h2>
+            <p>Huurbaken GmbH, Musterstraße 12, 10117 Berlijn, Duitsland — <a href={`mailto:${c.common.email}`}>{c.common.email}</a>.</p>
+            <h2>2. Welke gegevens wij verwerken en waarom</h2>
+            <p>Wanneer u een bod aanvraagt, verwerken wij de gegevens die u invult: soort vastgoed, adres, oppervlakte, verhuurstatus, uw naam, e-mailadres, optioneel telefoonnummer en bericht. Wij gebruiken deze uitsluitend om contact met u op te nemen over een mogelijke aankoop van uw pand (art. 6 lid 1 sub b AVG — precontractuele maatregelen — en art. 6 lid 1 sub a AVG — uw toestemming).</p>
+            <h2>3. Hosting en serverlogs</h2>
+            <p>Deze website wordt gehost door Vercel Inc. Bij een bezoek worden technisch noodzakelijke gegevens (IP-adres, tijdstip, browser) kortstondig in serverlogs verwerkt om de site veilig te leveren (art. 6 lid 1 sub f AVG). Aanvraaggegevens worden niet voor marketing met derden gedeeld.</p>
+            <h2>4. Cookies, lettertypen en tracking</h2>
+            <p>Wij gebruiken geen trackingcookies en geen analysetools. Lettertypen worden zelf gehost, zodat er geen gegevens naar lettertypeleveranciers gaan. Uw taalkeuze wordt alleen in de lokale opslag van uw browser bewaard.</p>
+            <h2>5. Bewaartermijn</h2>
+            <p>Wij verwijderen uw aanvraag na 12 maanden als er geen aankoop volgt, of eerder op verzoek, tenzij wettelijke bewaartermijnen gelden.</p>
+            <h2>6. Uw rechten</h2>
+            <p>U heeft recht op inzage, rectificatie, verwijdering, beperking, overdraagbaarheid en bezwaar, en u kunt uw toestemming altijd met ingang van de toekomst intrekken. Ook kunt u een klacht indienen bij een toezichthouder, bijvoorbeeld de Berliner Beauftragte für Datenschutz und Informationsfreiheit.</p>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .note { padding: 1rem 1.25rem; border-radius: 12px; background: #fff3df; color: #8a5a12; font-weight: 500; }
+</style>

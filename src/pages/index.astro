@@ -1,0 +1,36 @@
+---
+// Entry point: send visitors to their saved or browser language (default Dutch).
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Huurbaken</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="nl" href={new URL('/nl/', Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.site).href} />
+    <link rel="canonical" href={new URL('/nl/', Astro.site).href} />
+    <script is:inline>
+      (function () {
+        var lang;
+        try { lang = localStorage.getItem('hb-lang'); } catch (e) {}
+        if (lang !== 'nl' && lang !== 'en') {
+          var prefs = navigator.languages || [navigator.language || ''];
+          lang = 'nl';
+          for (var i = 0; i < prefs.length; i++) {
+            var p = (prefs[i] || '').toLowerCase();
+            if (p.indexOf('nl') === 0) { lang = 'nl'; break; }
+            if (p.indexOf('en') === 0) { lang = 'en'; break; }
+          }
+        }
+        location.replace('/' + lang + '/' + location.search);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/nl/" /></noscript>
+    <style>body{font-family:system-ui,sans-serif;background:#f6f1e8;color:#0e2a3b;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#0e2a3b}</style>
+  </head>
+  <body>
+    <p><a href="/nl/">Nederlands</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

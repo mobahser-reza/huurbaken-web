@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { type Lang } from '../i18n/routes';
+import { t } from '../i18n/content';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = t(lang);
+const s = c.sell;
+---
+<Base lang={lang} routeKey="sell" title={s.title}>
+  <section class="sell">
+    <div class="container sell-grid">
+      <div class="main">
+        <span class="eyebrow">{s.eyebrow}</span>
+        <h1>{s.h1}</h1>
+        <p class="lead">{s.lead}</p>
+        <div class="form-card">
+          <LeadForm lang={lang} />
+        </div>
+      </div>
+      <aside class="aside">
+        <div class="aside-card">
+          <h2>{s.aside.title}</h2>
+          <ol>
+            {s.aside.steps.map((step, i) => <li><span>{i + 1}</span>{step}</li>)}
+          </ol>
+        </div>
+        <div class="aside-card light">
+          <p class="privacy"><Icon name="lock" />{s.aside.privacy}</p>
+        </div>
+        <div class="aside-card light call">
+          <p>{c.common.callUs}</p>
+          <a href={`tel:${c.common.phone.replace(/\s/g, '')}`}><Icon name="phone" />{c.common.phone}</a>
+          <small>{c.common.hours}</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sell {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) var(--section);
+    background: radial-gradient(800px 320px at 0% 0%, rgb(242 163 58 / 14%), transparent 70%), var(--cream);
+  }
+  .sell-grid { display: grid; grid-template-columns: 1fr 360px; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  .main > * + * { margin-top: 1rem; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); }
+  .form-card {
+    margin-top: 2rem !important;
+    background: var(--white); border: 1px solid var(--stone); border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 4vw, 2.25rem); box-shadow: var(--shadow-lg);
+  }
+  .aside { display: grid; gap: 1rem; position: sticky; top: 100px; }
+  .aside-card { background: var(--navy); color: #d7e2e8; border-radius: var(--radius-lg); padding: 1.6rem; }
+  .aside-card h2 { font-size: 1.35rem; color: var(--cream); margin-bottom: 1.1rem; }
+  .aside-card ol { list-style: none; padding: 0; display: grid; gap: .9rem; }
+  .aside-card li { display: flex; gap: .8rem; align-items: flex-start; }
+  .aside-card li span { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--amber); color: var(--navy); font-weight: 750; font-size: .85rem; }
+  .aside-card.light { background: var(--white); color: var(--muted); border: 1px solid var(--stone); }
+  .privacy { display: flex; gap: .7rem; font-size: .92rem; }
+  .privacy :global(svg) { flex: none; width: 22px; color: var(--sage); }
+  .call { display: grid; gap: .3rem; }
+  .call p { font-weight: 600; color: var(--navy); }
+  .call a { display: inline-flex; gap: .5rem; align-items: center; font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; color: var(--navy); text-decoration: none; }
+  .call a :global(svg) { width: 22px; color: var(--amber-600); }
+  @media (max-width: 960px) {
+    .sell-grid { grid-template-columns: 1fr; }
+    .aside { position: static; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  }
+</style>
